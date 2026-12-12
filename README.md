@@ -141,3 +141,7 @@ The phase structure and primary parameters follow Anderson, Bjork, and Bjork
 documented adaptations; Wimber et al. (2015) supports the adaptive-forgetting
 construct and competing-memory suppression account. See `references/` for the
 paper bundle, parameter mapping, stimulus mapping, and logic audit.
+
+## Audit notes
+
+Use a version indicator when pooling earlier sessions. Both runners now use the same participant hash and Python shuffle. The single-character instrument was replaced by 手风琴 to prevent cue leakage. Arithmetic prompts hide the sum. Only Return-submitted words are scored as correct. A timeout preserves the typed text for inspection. Passive study rows have no correctness score. QA and sampler simulations use explicitly marked synthetic text supplied by the task responder. The scripted profile tests blank submissions. They do not test human text entry.

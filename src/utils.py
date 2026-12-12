@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import random
 import unicodedata
 from collections.abc import Mapping
@@ -30,14 +29,17 @@ def normalize_response(value: Any) -> str:
 
 
 def _participant_seed(overall_seed: int, participant_id: Any) -> int:
-    digest = hashlib.sha256(str(participant_id).encode("utf-8")).digest()
-    return int(overall_seed) + int.from_bytes(digest[:4], "big")
+    # Shared 32-bit FNV-1a seed for PythonRandom in the browser.
+    value = 2166136261
+    for character in str(participant_id):
+        value = ((value ^ ord(character)) * 16777619) & 0xFFFFFFFF
+    return (int(overall_seed) + value) & 0xFFFFFFFF
 
 
 def _make_cue(exemplar: str) -> str:
     visible = str(exemplar).strip()
-    if not visible:
-        raise ValueError("Exemplars must not be blank.")
+    if len(visible) < 2:
+        raise ValueError("A stem must hide at least one character.")
     return visible[0] + "＿" * max(2, len(visible) - 1)
 
 
@@ -164,7 +166,7 @@ def generate_rif_session_plan(settings: Any, participant_id: Any) -> dict[str, l
                 label="distractor",
                 stage="distractor",
                 condition_id=f"distractor_{index + 1:03d}",
-                problem=f"{left} + {right} = {answer}",
+                problem=f"{left} + {right} = ?",
                 answer=answer,
                 parity=parity,
                 correct_key=str(distractor_keys[parity]),

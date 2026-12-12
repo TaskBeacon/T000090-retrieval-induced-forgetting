@@ -15,6 +15,7 @@ class TaskSamplerResponder:
 
     def __post_init__(self) -> None:
         self._rng: Any = None
+        self.synthetic_text = {}
         self.hit_rate = min(1.0, max(0.0, float(self.hit_rate)))
 
     def start_session(self, session: SessionInfo, rng: Any) -> None:
@@ -50,10 +51,12 @@ class TaskSamplerResponder:
                 key = next((candidate for candidate in valid_keys if candidate != correct_key), valid_keys[0])
             return Action(key=key, rt_s=rt, meta={"source": "rif_sampler", "stage": "distractor"})
 
-        if obs.phase == "practice_cue":
-            return Action(key=valid_keys[0], rt_s=rt, meta={"source": "rif_sampler", "stage": "cue_response"})
+        if obs.phase in ("practice_cue", "final_test_cue"):
+            # Action models keys only. Keep synthetic text keyed to the submitted trial.
+            exemplar = str(obs.task_factors["exemplar"])
+            value = exemplar if self._random() < self.hit_rate else ""
+            self.synthetic_text[str(obs.trial_id)] = value
+            return Action(key=valid_keys[0], rt_s=rt,
+                          meta={"source": "rif_sampler", "synthetic_text": value})
 
-        if obs.phase == "final_test_cue":
-            return Action(key=valid_keys[0], rt_s=rt, meta={"source": "rif_sampler", "stage": "cue_response"})
-
-        return Action(key=valid_keys[0], rt_s=rt, meta={"source": "rif_sampler"})
+        return Action(key=valid_keys[0], rt_s=rt)

@@ -130,7 +130,7 @@ def run(options: TaskRunOptions) -> None:
 
     with runtime_scope:
         if options.mode == "qa":
-            subject_data = {"subject_id": "qa090"}
+            subject_data = {"subject_id": "qa"}
         elif options.mode == "sim":
             participant_id = "sim090"
             if runtime_ctx is not None and runtime_ctx.session is not None:
@@ -144,6 +144,7 @@ def run(options: TaskRunOptions) -> None:
             output_dir.mkdir(parents=True, exist_ok=True)
             settings.save_path = str(output_dir)
         settings.add_subinfo(subject_data)
+        settings.run_mode = options.mode
         if options.mode in ("qa", "sim") and output_dir is not None:
             prefix = "qa" if options.mode == "qa" else "sim"
             settings.res_file = str(output_dir / f"{prefix}_trace.csv")

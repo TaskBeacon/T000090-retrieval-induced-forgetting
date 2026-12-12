@@ -29,7 +29,8 @@ task:
   language: Chinese
   voice_name: zh-CN-YunyangNeural
   voice_enabled: false
-  seed_mode: same_within_sub
+  # The plan already hashes participant ID. Preserve the configured base seed.
+  seed_mode: same_across_sub
   overall_seed: 90090
   total_blocks: 4
   total_trials: 40
@@ -55,7 +56,7 @@ task:
   category_bank:
     水果: [苹果, 香蕉, 橙子, 葡萄, 西瓜, 梨子]
     动物: [老虎, 狮子, 大象, 猴子, 斑马, 熊猫]
-    乐器: [钢琴, 小提琴, 吉他, 长笛, 鼓, 琵琶]
+    乐器: [钢琴, 小提琴, 吉他, 长笛, 手风琴, 琵琶]
     颜色: [红色, 蓝色, 绿色, 黄色, 紫色, 黑色]
     职业: [医生, 教师, 律师, 厨师, 记者, 警察]
     家具: [桌子, 椅子, 沙发, 床铺, 衣柜, 书架]
@@ -295,11 +296,6 @@ qa:
   min_frames: 1
   strict: false
   max_wait_s: 5.0
-  responder:
-    type: scripted
-    kwargs:
-      key: null
-      rt_s: 0.05
   acceptance_criteria:
     required_columns:
       - trial_id
@@ -316,3 +312,6 @@ qa:
       - response_rt
       - response_correct
       - timed_out
+responder:
+  type: responders.task_sampler:TaskSamplerResponder
+  kwargs: {hit_rate: 1.0, rt_mean_s: 0.02, rt_sd_s: 0.001}

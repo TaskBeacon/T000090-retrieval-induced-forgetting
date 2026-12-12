@@ -4,6 +4,7 @@ from typing import Any
 
 from psyflow import StimUnit, next_trial_id, set_trial_context
 
+from psyflow.sim.context import get_context
 from src.utils import normalize_response
 
 
@@ -39,6 +40,10 @@ def run_trial(
 
     row: dict[str, Any] = {
         "trial_id": trial_id,
+        "subject_id": settings.subject_id,
+        "run_mode": settings.run_mode,
+        "phase": stage,
+        "answer": plan.get("answer"),
         "block_id": block_id_value,
         "block_idx": int(block_idx or 0),
         "stage": stage,
@@ -54,7 +59,7 @@ def run_trial(
         "response_key": "",
         "response_text": "",
         "response_rt": None,
-        "response_correct": False,
+        "response_correct": None,
         "timed_out": False,
     }
 
@@ -123,12 +128,18 @@ def run_trial(
         response_key = str(_record_value(row, f"{phase_name}_cue", "response", "") or "")
         response_rt = _record_value(row, f"{phase_name}_cue", "rt", None)
         timed_out = not bool(response_key)
+        if settings.run_mode in ("qa", "sim"):
+            responder = get_context().responder
+            value = getattr(responder, "synthetic_text", {}).pop(str(trial_id), None)
+            if value is not None and not timed_out:
+                response_text = value
+                row["synthetic_text"] = True
         row.update(
             {
                 "response_key": response_key,
                 "response_text": response_text,
                 "response_rt": response_rt,
-                "response_correct": normalize_response(response_text) == normalize_response(plan["exemplar"]),
+                "response_correct": not timed_out and normalize_response(response_text) == normalize_response(plan["exemplar"]),
                 "timed_out": timed_out,
             }
         )

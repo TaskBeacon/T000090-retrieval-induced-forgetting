@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Unreleased · 2026-12-13
+
+- Use a version indicator when pooling earlier sessions. Both runners now use the same participant hash and Python shuffle. The single-character instrument was replaced by 手风琴 to prevent cue leakage. Arithmetic prompts hide the sum. Only Return-submitted words are scored as correct. A timeout preserves the typed text for inspection. Passive study rows have no correctness score. QA and sampler simulations use explicitly marked synthetic text supplied by the task responder. The scripted profile tests blank submissions. They do not test human text entry.
+
 ## [0.1.0] - 2026-08-23
 
 ### Added
